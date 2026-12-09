@@ -26,9 +26,9 @@ app.use(express.json({ limit: '10mb' }));
 
 let dbReadyPromise = null;
 function connectDB() {
-  if (!dbReadyPromise) {
+  if (!dbReadyPromise || mongoose.connection.readyState === 0) {
     dbReadyPromise = (async () => {
-      await mongoose.connect(MONGODB_URI);
+      await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
       console.log('Connected to MongoDB');
       await seedDatabase();
       console.log('Database seed check complete');
