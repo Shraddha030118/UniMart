@@ -1,0 +1,25 @@
+/* Mobile portability & touch enhancements */
+html, body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+button, a, input, select {
+  touch-action: manipulation;
+}
+
+@media (max-width: 767px) {
+  input.form-control,
+  select.form-select,
+  textarea.form-control {
+    font-size: 16px;
+  }
+
+  .bnav {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  body {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
