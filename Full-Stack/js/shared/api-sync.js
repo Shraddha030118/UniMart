@@ -18,7 +18,7 @@
 
     const res = await fetch('/api' + url, Object.assign({}, options, { headers }));
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Request failed');
+    if (!res.ok) throw new Error((data.error || 'Request failed') + (data.details ? ': ' + data.details : ''));
     return data;
   }
 
