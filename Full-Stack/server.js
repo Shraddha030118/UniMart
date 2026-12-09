@@ -12,6 +12,7 @@ const productRoutes = require('./backend/routes/products');
 const cartRoutes = require('./backend/routes/cart');
 const orderRoutes = require('./backend/routes/orders');
 const settingsRoutes = require('./backend/routes/settings');
+const uploadRoutes = require('./backend/routes/upload');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -36,6 +37,7 @@ app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/upload', uploadRoutes);
 
 app.use(express.static(path.join(__dirname)));
 

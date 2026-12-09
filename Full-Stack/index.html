@@ -18,7 +18,9 @@
 <label class="small fw-semibold">Category<select id="pc" class="form-select mt-1"></select></label>
 <div class="row g-2"><label class="col small fw-semibold">Rate (₹)<input id="pp" type="number" min="0" class="form-control mt-1" placeholder="Rate"></label>
 <label class="col small fw-semibold">Current stock<input id="ps" type="number" min="0" class="form-control mt-1" placeholder="Stock"></label></div>
-<label class="small fw-semibold">Image file name<input id="pi" class="form-control mt-1" placeholder="e.g. Stapler_-_75Rs.jpg (in images/ folder)"></label>
+<label class="small fw-semibold">Upload product image (Cloudinary)<input id="piFile" type="file" accept="image/*" class="form-control mt-1" onchange="previewProductImage(this)"></label>
+<label class="small fw-semibold">Image URL or file name<input id="pi" class="form-control mt-1" placeholder="https://res.cloudinary.com/... or filename.jpg" oninput="updateProductImagePreview(this.value)"></label>
+<img id="piPrev" alt="Product preview" class="rounded border d-none" style="width:96px;height:96px;object-fit:cover">
 <label class="small fw-semibold">Description<input id="pd" class="form-control mt-1" placeholder="Description"></label></div>
 <div class="modal-footer"><button class="btn btn-primary" onclick="saveP()">Save</button></div></div></div></div>
 

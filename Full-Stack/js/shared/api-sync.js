@@ -22,6 +22,34 @@
     return data;
   }
 
+  async function uploadImageToCloudinary(fileOrBlob, folder = 'products', filename = 'image.jpg') {
+    const formData = new FormData();
+    formData.append('folder', folder);
+    formData.append('image', fileOrBlob, fileOrBlob.name || filename);
+
+    const headers = {};
+    const token = getToken();
+    if (token) headers.Authorization = 'Bearer ' + token;
+
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers,
+      body: formData
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Image upload failed');
+    return data;
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const [meta, base64] = dataUrl.split(',');
+    const mime = (meta.match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+    const bytes = atob(base64);
+    const buf = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) buf[i] = bytes.charCodeAt(i);
+    return new Blob([buf], { type: mime });
+  }
+
   function upsertCachedUser(user) {
     if (!user) return;
     const users = (L('users') || []).filter(u => u.email !== user.email);
@@ -161,10 +189,16 @@
       if ((op || np) && np.length < 6) return toast('New password must be at least 6 characters');
 
       try {
+        let photoUrl = ui.ph || '';
+        if (photoUrl.startsWith('data:')) {
+          const uploaded = await uploadImageToCloudinary(dataUrlToBlob(photoUrl), 'profiles', 'profile.jpg');
+          photoUrl = uploaded.url;
+          ui.ph = photoUrl;
+        }
         const body = {
           name: nm,
           avatar: ui.av || '',
-          photo: ui.ph || '',
+          photo: photoUrl,
           usn: st ? $('pe_u').value.trim().toUpperCase() : '',
           phone: st ? $('pe_p').value.trim() : '',
           currentPassword: op || undefined,
@@ -279,6 +313,13 @@
       }
 
       try {
+        const file = $('piFile')?.files?.[0];
+        if (file) {
+          if (!file.type.startsWith('image/')) return toast('Please select an image file');
+          const uploaded = await uploadImageToCloudinary(file, 'products');
+          payload.img = uploaded.url;
+          $('pi').value = uploaded.url;
+        }
         const saved = existing
           ? await apiFetch('/products/' + existing.id, { method: 'PUT', body: JSON.stringify(payload) })
           : await apiFetch('/products', { method: 'POST', body: JSON.stringify(payload) });
@@ -304,25 +345,22 @@
     };
 
     // Override Admin QR management
-    window.saveAdminQR = function () {
+    window.saveAdminQR = async function () {
       const f = document.getElementById('adminQRFile')?.files?.[0];
       if (!f) return toast('Please choose a QR image');
       if (!f.type.startsWith('image/')) return toast('Please select an image');
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const data = await apiFetch('/settings/qr', {
-            method: 'PUT',
-            body: JSON.stringify({ adminPaymentQR: e.target.result })
-          });
-          S('adminPaymentQR', data.adminPaymentQR);
-          toast('Admin QR saved');
-          render();
-        } catch (err) {
-          toast(err.message);
-        }
-      };
-      reader.readAsDataURL(f);
+      try {
+        const uploaded = await uploadImageToCloudinary(f, 'qr');
+        const data = await apiFetch('/settings/qr', {
+          method: 'PUT',
+          body: JSON.stringify({ adminPaymentQR: uploaded.url })
+        });
+        S('adminPaymentQR', data.adminPaymentQR);
+        toast('Admin QR saved');
+        render();
+      } catch (err) {
+        toast(err.message);
+      }
     };
 
     window.removeAdminQR = async function () {

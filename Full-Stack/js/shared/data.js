@@ -51,4 +51,5 @@ function toast(m){$('toast').innerHTML='<div class="alert alert-dark py-2 shadow
 const ui={q:'',cat:'',hf:'all',am:'in'},LOW=5;
 const badge=s=>'<span class="badge bg-'+({Pending:'warning text-dark',Confirmed:'info text-dark',Ready:'primary',Delivered:'success',Cancelled:'danger'}[s]||'secondary')+'">'+s+'</span>';
 const stk=s=>s<=0?'<span class="badge bg-danger">Out of stock</span>':s<=LOW?'<span class="badge bg-warning text-dark">Low ('+s+')</span>':'<span class="badge bg-success">In stock</span>';
+const imgSrc=img=>{if(!img)return '';return /^(https?:|data:)/i.test(img)?img:'images/'+img;};
 

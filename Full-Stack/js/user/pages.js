@@ -37,7 +37,7 @@ ${ig('🔒','<input name="pw" type="password" class="form-control" placeholder="
 <div class="text-center small text-muted">Create account? <a href="#" onclick="setAm('up');return false">Sign up</a></div></div>`}
 </div></div></div></div>`};
 function grid(){const q=ui.q.toLowerCase();const l=P().filter(p=>(!ui.cat||p.cat==ui.cat)&&p.name.toLowerCase().includes(q));
- return l.length?l.map(p=>`<div class="col-6 col-md-4 col-lg-3"><div class="card h-100" style="border-top:4px solid ${CC[p.cat]}"><img class="pimg card-img-top" src="images/${p.img}" onerror="this.outerHTML='<div class=ph>📦</div>'">
+ return l.length?l.map(p=>`<div class="col-6 col-md-4 col-lg-3"><div class="card h-100" style="border-top:4px solid ${CC[p.cat]}"><img class="pimg card-img-top" src="${imgSrc(p.img)}" onerror="this.outerHTML='<div class=ph>📦</div>'">
  <div class="card-body p-2 d-flex flex-column"><div class="fw-semibold">${p.name}</div><div class="small text-muted mb-1">${p.desc}</div><div class="mb-1">${stk(p.stock)}</div>
  <select id="v${p.id}" class="form-select form-select-sm mb-2">${p.v.map((v,i)=>`<option value="${i}">${v[0]} - ${rs(v[1])}</option>`).join('')}</select>
  <div class="input-group input-group-sm mb-2 mt-auto"><button type="button" class="btn btn-outline-secondary" ${p.stock<=0?'disabled':''} onclick="bq(${p.id},-1)">−</button>
@@ -53,7 +53,7 @@ function paymentModeChanged(){const online=document.getElementById('p1')?.checke
 function downloadAdminQR(){const qr=L('adminPaymentQR');if(!qr)return toast('Admin QR is not available yet');const m=/^data:image\/([a-zA-Z0-9+.-]+);/.exec(qr);const ext=m?m[1].replace('jpeg','jpg').replace('+xml',''):'png';const a=document.createElement('a');a.href=qr;a.download='unimart-payment-qr.'+ext;document.body.appendChild(a);a.click();a.remove();toast('QR code downloaded')}
 function pgCart(){const c=cart(),ps=P();let t=0,n=0;
  const L2=c.map((i,k)=>{const p=ps.find(x=>x.id==i.pid),v=p.v[i.vi];t+=v[1]*i.qty;n+=i.qty;return{k,i,p,v}});
- const rows=L2.map(({k,i,p,v})=>`<div class="d-flex align-items-center gap-3 py-3 border-bottom citem"><img src="images/${p.img}" class="cimg" onerror="this.outerHTML='<div class=cimg style=display:flex;align-items:center;justify-content:center;font-size:26px>📦</div>'">
+ const rows=L2.map(({k,i,p,v})=>`<div class="d-flex align-items-center gap-3 py-3 border-bottom citem"><img src="${imgSrc(p.img)}" class="cimg" onerror="this.outerHTML='<div class=cimg style=display:flex;align-items:center;justify-content:center;font-size:26px>📦</div>'">
  <div class="flex-grow-1"><div class="fw-semibold">${p.name}</div><div class="small text-muted">${v[0]} · ${rs(v[1])} each · ${p.stock} in stock</div>
  <div class="d-flex align-items-center gap-1 mt-1"><button class="btn btn-sm btn-outline-secondary" onclick="qty(${k},-1)">-</button><input type="number" min="1" max="${p.stock}" value="${i.qty}" class="form-control form-control-sm text-center" style="width:68px" onchange="setQty(${k},this.value)" onkeydown="if(event.key==='Enter')this.blur()"><button class="btn btn-sm btn-outline-secondary" onclick="qty(${k},1)">+</button></div></div>
  <div class="fw-bold">${rs(v[1]*i.qty)}</div><button class="btn btn-sm btn-outline-danger" onclick="qty(${k},-999)">✕</button></div>`).join('');
@@ -77,7 +77,7 @@ function pgInvoice(id){const o=O().find(x=>x.id==id),u=cur();if(!o||(u.role!='ad
  <div class="no-print d-flex gap-2 mt-4"><button class="btn btn-primary" onclick="print()">⬇ Download / Print</button><a class="btn btn-outline-secondary" href="#/orders">📦 My orders</a></div></div></div></div>`}
 const mine=()=>O().filter(o=>o.uid==cur().email).reverse(),sum=o=>o.items.map(i=>i.n+' x'+i.q).join(', ');
 const ST=[['Pending','🕒','Placed','Waiting for Uni Mart to confirm'],['Confirmed','✅','Confirmed','Your items are being packed'],['Ready','📦','Ready','Ready! Show your invoice at the counter'],['Delivered','🎉','Delivered','Collected - thanks for shopping']];
-const avs=o=>{const ps=P();return`<span class="avs">${o.items.slice(0,4).map(i=>{const p=ps.find(x=>x.id==i.pid);return p?`<img class="av" src="images/${p.img}" onerror="this.style.display='none'">`:''}).join('')}${o.items.length>4?`<span class="av more">+${o.items.length-4}</span>`:''}</span>`};
+const avs=o=>{const ps=P();return`<span class="avs">${o.items.slice(0,4).map(i=>{const p=ps.find(x=>x.id==i.pid);return p?`<img class="av" src="${imgSrc(p.img)}" onerror="this.style.display='none'">`:''}).join('')}${o.items.length>4?`<span class="av more">+${o.items.length-4}</span>`:''}</span>`};
 function ocard(o){const k=ST.findIndex(x=>x[0]==o.status),act=k>=0&&k<3;
  return`<div class="card ocard mb-3 ${o.status=='Cancelled'?'canc':''}"><div class="p-3"><div class="d-flex flex-wrap align-items-center gap-3">${avs(o)}<div class="flex-grow-1"><div class="fw-bold">${o.id} ${badge(o.status)}</div>${o.pay.startsWith('Online')?`<div class="small text-muted">Transaction ID: <b>${o.txn||'Pending'}</b></div>`:''}<div class="small text-muted">${dt(o.t)} · ${o.pay=='Online Payment'?'💳 Online':'💵 Cash'}</div></div><div class="fs-5 fw-bold">${rs(o.total)}</div></div>
  <div class="small text-muted mt-2">${sum(o)}</div>
