@@ -47,7 +47,9 @@ const INITIAL_PRODUCTS = [
 ];
 
 async function seedDatabase() {
-  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@sode-edu.in').toLowerCase();
+  await User.collection.dropIndex('usn_1').catch(() => {});
+
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@sode-edu.in').trim().toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || 'admin@123';
 
   const existingAdmin = await User.findOne({ email: adminEmail });
