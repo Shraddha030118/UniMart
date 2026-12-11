@@ -83,11 +83,11 @@ function ocard(o){const k=ST.findIndex(x=>x[0]==o.status),act=k>=0&&k<3;
  <div class="small text-muted mt-2">${sum(o)}</div>
  ${o.status=='Cancelled'?'<div class="small text-danger mt-2">❌ This order was cancelled</div>':act?`<div class="tl">${ST.map((x,i)=>`<div class="tls ${i<=k?'on':''} ${i==k?'cur':''}"><div class="dot">${x[1]}</div>${x[2]}</div>`).join('')}</div><div class="small text-center fw-semibold">${ST[k][3]}</div>`:'<div class="small text-success mt-2">🎉 Delivered - thanks for shopping!</div>'}
  <div class="d-flex gap-2 mt-3 justify-content-end"><a class="btn btn-sm btn-outline-primary" href="#/invoice/${o.id}">🧾 Invoice</a>${o.status=='Pending'?`<button class="btn btn-sm btn-outline-danger" onclick="cancel('${o.id}')">Cancel order</button>`:''}</div></div></div>`}
-function pgOrders(){const m=mine(),act=m.filter(o=>['Pending','Confirmed','Ready'].includes(o.status)),his=m.filter(o=>!act.includes(o)&&o.pay=='Online Payment'),f=ui.of||'all';
+function pgOrders(){const m=mine(),act=m.filter(o=>['Pending','Confirmed','Ready'].includes(o.status)),his=m.filter(o=>!act.includes(o)),f=ui.of||'all';
  return`<div class="container py-3" style="max-width:820px"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h4 class="mb-0">📦 My Orders</h4>
  <div class="btn-group">${[['all','All'],['act','Active ('+act.length+')'],['his','History ('+his.length+')']].map(([k,t])=>`<button class="btn btn-sm ${f==k?'btn-primary':'btn-outline-primary'}" onclick="ui.of='${k}';render()">${t}</button>`).join('')}</div></div>
  ${f!='his'?`<div class="small fw-bold text-muted text-uppercase mb-2">🚚 Track active orders</div>${act.length?act.map(ocard).join(''):'<div class="empty">No active orders right now. <a href="#/browse">Start shopping</a></div>'}`:''}
- ${f!='act'?`<div class="small fw-bold text-muted text-uppercase mb-2 mt-3">🕘 History <span class="fw-normal text-lowercase">(online payment orders)</span></div>${his.length?his.map(ocard).join(''):'<div class="empty">No past online orders yet.</div>'}`:''}</div>`}
+ ${f!='act'?`<div class="small fw-bold text-muted text-uppercase mb-2 mt-3">🕘 History <span class="fw-normal text-lowercase">(delivered &amp; cancelled orders)</span></div>${his.length?his.map(ocard).join(''):'<div class="empty">No past orders yet.</div>'}`:''}</div>`}
 
 const AVS=['🎓','📚','✏️','🎨','🚀','🦊','🐼','🌟'],ini=n=>(n||'U').split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase(),
 avatar=(u,sz)=>`<div class="pav" id="avprev" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz/2.3)}px${u.photo?`;background:url(${u.photo}) center/cover`:''}">${u.photo?'':u.avatar||ini(u.name)}</div>`,
