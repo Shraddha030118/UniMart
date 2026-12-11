@@ -1,6 +1,8 @@
 const bcrypt = require('bcryptjs');
 const User = require('./models/User');
 const Product = require('./models/Product');
+const Order = require('./models/Order');
+const Cart = require('./models/Cart');
 
 const CATEGORIES = {
   P: 'Paper & Notebooks',
@@ -47,7 +49,11 @@ const INITIAL_PRODUCTS = [
 ];
 
 async function seedDatabase() {
-  await User.collection.dropIndex('usn_1').catch(() => {});
+  await Promise.all([
+    User.collection.dropIndex('usn_1').catch(() => {}),
+    Order.collection.dropIndex('orderId_1').catch(() => {}),
+    Cart.collection.dropIndex('student_1').catch(() => {})
+  ]);
 
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@sode-edu.in').trim().toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || 'admin@123';

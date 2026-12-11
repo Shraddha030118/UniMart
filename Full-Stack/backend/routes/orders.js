@@ -81,8 +81,13 @@ router.post('/', requireAuth, async (req, res) => {
       await p.save();
     }
 
-    const count = await Order.countDocuments();
-    const id = 'ORD' + String(1001 + count);
+    const existingOrders = await Order.find({}, { id: 1, _id: 0 }).lean();
+    let maxNum = 1000;
+    for (const o of existingOrders) {
+      const m = /^ORD(\d+)$/.exec(o.id || '');
+      if (m) maxNum = Math.max(maxNum, Number(m[1]));
+    }
+    const id = 'ORD' + String(maxNum + 1);
 
     const order = await Order.create({
       id,
@@ -106,7 +111,7 @@ router.post('/', requireAuth, async (req, res) => {
     const updatedProducts = await Product.find().sort({ id: 1 }).lean();
     res.status(201).json({ order, products: updatedProducts });
   } catch (err) {
-    res.status(500).json({ error: 'Failed to place order' });
+    res.status(500).json({ error: 'Failed to place order', details: err.message });
   }
 });
 
