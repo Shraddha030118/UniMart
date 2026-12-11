@@ -113,18 +113,45 @@
       console.warn('Uni Mart API sync warning:', e.message);
     }
 
+    window.sendOtp = async function (purpose, btn) {
+      const emailInput = purpose === 'reset'
+        ? $('re')
+        : btn?.closest('.vstack')?.querySelector('[name=email]');
+      const email = (emailInput?.value || '').trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(email)) return toast('Enter a valid email first');
+
+      const origText = btn ? btn.textContent : 'Send OTP';
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+      try {
+        await apiFetch('/auth/send-otp', {
+          method: 'POST',
+          body: JSON.stringify({ email, purpose })
+        });
+        toast('OTP sent to your email ✅');
+        if (btn) {
+          btn.textContent = 'Resend OTP';
+          setTimeout(() => { btn.disabled = false; }, 15000);
+        }
+      } catch (err) {
+        toast(err.message);
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+      }
+    };
+
     // Override Auth functions
     window.signup = async function (c) {
       const nm = fv(c, 'name'), usn = fv(c, 'usn'), ph = fv(c, 'phone'),
-        em = fv(c, 'email').toLowerCase(), pw = c.querySelector('[name=pw]').value;
+        em = fv(c, 'email').toLowerCase(), pw = c.querySelector('[name=pw]').value,
+        otp = (c.querySelector('[name=otp]')?.value || '').trim();
       if (!nm || !usn || !em || !pw) return toast('Please fill all fields');
       if (!/^[0-9]{10}$/.test(ph)) return toast('Enter a 10 digit phone number');
       if (!/^\S+@\S+\.\S+$/.test(em)) return toast('Enter a valid email');
+      if (!/^\d{6}$/.test(otp)) return toast('Enter the 6-digit OTP sent to your email');
       if (pw.length < 6) return toast('Password must be at least 6 characters');
       try {
         const data = await apiFetch('/auth/signup', {
           method: 'POST',
-          body: JSON.stringify({ name: nm, usn, phone: ph, email: em, pw })
+          body: JSON.stringify({ name: nm, usn, phone: ph, email: em, pw, otp })
         });
         setToken(data.token);
         upsertCachedUser(data.user);
@@ -154,14 +181,17 @@
 
     window.saveReset = async function () {
       const email = $('re').value.trim().toLowerCase();
+      const otp = ($('ro')?.value || '').trim();
       const pw = $('rp').value;
       if (!email) return toast('Enter registered email');
+      if (!/^\d{6}$/.test(otp)) return toast('Enter the 6-digit OTP sent to your email');
       if (pw.length < 6) return toast('Password must be at least 6 characters');
       try {
         await apiFetch('/auth/reset-password', {
           method: 'POST',
-          body: JSON.stringify({ email, pw })
+          body: JSON.stringify({ email, otp, pw })
         });
+        if ($('ro')) $('ro').value = '';
         bootstrap.Modal.getOrCreateInstance($('rm')).hide();
         toast('Password updated');
       } catch (err) {

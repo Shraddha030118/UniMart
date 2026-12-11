@@ -26,6 +26,7 @@ ${up?`<div class="vstack gap-3" onkeydown="if(event.key=='Enter')signup(this)">
 ${ig('👤','<input name="name" class="form-control" placeholder="Full name" required>')}
 <div class="row g-3"><div class="col-sm-6">${ig('🎓','<input name="usn" class="form-control" placeholder="USN" required>')}</div><div class="col-sm-6">${ig('📱','<input name="phone" class="form-control" placeholder="Phone no" pattern="[0-9]{10}" title="10 digit number" required>')}</div></div>
 ${ig('✉️','<input name="email" type="email" class="form-control" placeholder="Email" required>')}
+<div class="input-group"><span class="input-group-text">🔐</span><input name="otp" class="form-control" maxlength="6" inputmode="numeric" placeholder="6-digit email OTP" required><button type="button" class="btn btn-outline-primary" onclick="sendOtp('signup',this)">Send OTP</button></div>
 ${ig('🔒','<input name="pw" type="password" minlength="6" class="form-control" placeholder="Password (min 6 characters)" required>'+eye)}
 <button type="button" class="btn btn-primary btn-lg rounded-pill" onclick="signup(this.parentNode)">Sign up</button>
 <div class="text-center small text-muted">Already have an account? <a href="#" onclick="setAm('in');return false">Sign in</a></div></div>`
