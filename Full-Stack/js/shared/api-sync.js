@@ -3,6 +3,7 @@
   const TOKEN_KEY = 'unimart_token';
   const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
   if (!isHttp) return;
+  const initialRoute = location.hash.slice(2);
 
   const getToken = () => {
     try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
@@ -108,7 +109,15 @@
       if (Array.isArray(products)) S('products', products);
       S('adminPaymentQR', qrRes.adminPaymentQR || null);
       await loadAuthenticatedData();
-      if (typeof render === 'function') render();
+      const activeUser = typeof cur === 'function' ? cur() : null;
+      if (activeUser && typeof route !== 'undefined' && route === 'auth') {
+        const target = initialRoute && initialRoute !== 'auth'
+          ? initialRoute
+          : (activeUser.role === 'admin' ? 'admin/orders' : 'browse');
+        go(target);
+      } else if (typeof render === 'function') {
+        render();
+      }
     } catch (e) {
       console.warn('Uni Mart API sync warning:', e.message);
     }

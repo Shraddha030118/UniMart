@@ -37,10 +37,9 @@ const savedUsers=L('users');
 if(!savedUsers){
  S('users',[{name:'Administrator',email:ADMIN_EMAIL,pw:ADMIN_PASSWORD,role:'admin'}]);
 }else{
- // Preserve registered students, remove any previous preview admin account, and
- // ensure the requested administrator credentials work in existing browsers.
- const students=savedUsers.filter(u=>u.role!=='admin');
- S('users',[...students,{name:'Administrator',email:ADMIN_EMAIL,pw:ADMIN_PASSWORD,role:'admin'}]);
+ // Preserve registered students and any backend-synced admin session; ensure default admin exists if none is present.
+ const hasAdmin=savedUsers.some(u=>u.role==='admin');
+ if(!hasAdmin)S('users',[...savedUsers,{name:'Administrator',email:ADMIN_EMAIL,pw:ADMIN_PASSWORD,role:'admin'}]);
 }
 const P=()=>L('products'),O=()=>L('orders')||[],U=()=>L('users'),cur=()=>U().find(u=>u.email==L('session')),
 cartK=()=>'cart_'+L('session'),cart=()=>L(cartK())||[],rs=n=>'₹'+n,dt=t=>new Date(t).toLocaleString('en-IN'),
